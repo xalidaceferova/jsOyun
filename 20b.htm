@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oyun</title>
+    <style>
+        #oyun{position:relative; margin:10vh auto;border: 1px solid #333;box-shadow: 0 0 10px #333;}
+        #oyun > *{position: absolute;}
+        /* #ball{width: 30px; height: 30px; background: greenyellow;border-radius: 50%;} */
+        /* #stick{width: 150px; height: 10px; background: green;bottom: 0;} */
+    </style>
+</head>
+<body>
+
+    <script>
+        class HTMLelem{
+            constructor(id,w,h,r,x,y,dx,color,dy){
+                   this.id=id
+                    this.w=w
+                    this.h=h
+                    this.r=r
+                   this.x=x
+                   this.y=y
+                    this.dx=dx
+                    this.color=color
+                    this.dy=dy
+            }
+             create(tag){
+                tag.innerHTML+=`<div id="${this.id}"></div>`
+                this.show()
+            }
+            show(){
+                this.elem=document.getElementById(this.id)
+                this.elem.style.width=this.w+'px'
+                this.elem.style.height=this.h+'px'
+                this.elem.style.borderRadius=this.r+'%'
+                this.elem.style.backgroundColor=this.color
+                this.elem.style.left=this.x +'px'
+                this.elem.style.top=this.y +'px'
+            }
+        }
+
+
+        class Bricks{
+         constructor(row,col,gap){
+            this.arr=[]
+             this.row=row
+             this.col=col
+             this.gap=gap
+         }
+         create(color){
+            let w=(oyun.w-(this.col+1)*this.gap)/this.col
+            let h=w/5
+            for (let i = 0; i < this.row; i++) {
+              for (let j = 0; j < this.col; j++) {
+                let id='b'+i+j
+                let x=j*w+(j+1)*this.gap
+                let y=i*h+(i+1)*this.gap
+               let brick= new HTMLelem(id,w,h,0,x,y,0,color)
+                this.arr.push(brick)
+                brick.create(oyun.elem)
+              }
+                
+            }
+         }
+         check(){
+            for (const i in this.arr) {
+                let brick=this.arr[i]
+                if (collision(brick)){
+                    ball.dy*=-1
+                     document.getElementById(brick.id).remove()
+                     this.arr.splice(i, 1)
+                } 
+               
+            }
+         }
+
+        }
+     const bricks=new Bricks(3,5,10)
+     let hereket=setInterval(()=>ball.move(),40)
+
+        const oyun=new HTMLelem('oyun',800,600,0,'white')
+       
+           oyun.over=function(){
+            clearInterval(hereket)
+           oyun.elem.innerHTML=''
+           oyun.color='black'
+           this.show()
+           this.elem.innerHTML="Game over!!!!"
+           this.elem.style.color="yellow"
+           this.elem.style.fontSize='8em'
+         }
+        
+      
+      const stick=new HTMLelem('stick',150,10,0,0,590,10,'green')
+   
+           stick.move=function(e){
+          if(e.keyCode==39 && this.x<650) this.x+=this.dx
+          if(e.keyCode==37 && this.x>0) this.x-=this.dx
+          this.show()
+      }
+       
+        
+
+        const ball=new HTMLelem('ball',30,30,50,0,0,5,'red',5)
+      
+           ball.move=function(){
+             if(this.y<0) this.dy*=-1;
+            if(this.y >= oyun.h-this.h) oyun.over()
+            if(this.x<0 || this.x >=oyun.w-this.w) this.dx*=-1;
+            if ( collision(stick) ) this.dy *= -1
+           this.x+=this.dx
+           this.y+=this.dy
+           bricks.check()
+           this.show()
+            }
+        
+       
+      document.onkeydown=(e)=>stick.move(e) 
+        oyun.create(document.body)
+        ball.create(oyun.elem)
+        stick.create(oyun.elem)
+        bricks.create('yellow')
+
+        function collision(obj){
+           return (ball.x > obj.x - ball.w  && 
+                    ball.x < obj.x + obj.w  &&
+                    ball.y > obj.y - ball.h  &&  
+                    ball.y < obj.y + obj.h)
+        }
+    </script>
+</body>
+</html>
